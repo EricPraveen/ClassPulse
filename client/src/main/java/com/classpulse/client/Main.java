@@ -29,9 +29,15 @@ public class Main {
             }
         }
 
-        // Direct flag check: --lecturer or --student
+        // Direct flag check: CLI or Desktop GUI
         for (String arg : args) {
-            if ("--lecturer".equalsIgnoreCase(arg) || "-l".equalsIgnoreCase(arg)) {
+            if ("--lecturer-gui".equalsIgnoreCase(arg) || "-lg".equalsIgnoreCase(arg)) {
+                com.classpulse.client.gui.LecturerGuiApp.main(new String[]{host, String.valueOf(port)});
+                return;
+            } else if ("--student-gui".equalsIgnoreCase(arg) || "-sg".equalsIgnoreCase(arg)) {
+                com.classpulse.client.gui.StudentGuiApp.main(new String[]{host, String.valueOf(port)});
+                return;
+            } else if ("--lecturer".equalsIgnoreCase(arg) || "-l".equalsIgnoreCase(arg)) {
                 new LecturerConsoleApp(host, port).run();
                 return;
             } else if ("--student".equalsIgnoreCase(arg) || "-s".equalsIgnoreCase(arg)) {
@@ -43,11 +49,13 @@ public class Main {
         System.out.println("==================================================");
         System.out.println("            Welcome to ClassPulse Client          ");
         System.out.println("==================================================");
-        System.out.println("  1. Lecturer Console");
-        System.out.println("  2. Student Console");
-        System.out.println("  3. Exit");
+        System.out.println("  1. Lecturer Console (Terminal CLI)");
+        System.out.println("  2. Student Console (Terminal CLI)");
+        System.out.println("  3. Lecturer GUI (Desktop Window)");
+        System.out.println("  4. Student GUI (Desktop Window)");
+        System.out.println("  5. Exit");
         System.out.println("--------------------------------------------------");
-        System.out.print("Select client mode (1-3): ");
+        System.out.print("Select client mode (1-5): ");
 
         Scanner scanner = new Scanner(System.in);
         if (scanner.hasNextLine()) {
@@ -56,6 +64,10 @@ public class Main {
                 new LecturerConsoleApp(host, port).run();
             } else if ("2".equals(choice)) {
                 new StudentConsoleApp(host, port).run();
+            } else if ("3".equals(choice)) {
+                com.classpulse.client.gui.LecturerGuiApp.main(new String[]{host, String.valueOf(port)});
+            } else if ("4".equals(choice)) {
+                com.classpulse.client.gui.StudentGuiApp.main(new String[]{host, String.valueOf(port)});
             } else {
                 System.out.println("Exiting ClassPulse client.");
             }
