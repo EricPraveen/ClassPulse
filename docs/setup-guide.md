@@ -1,208 +1,273 @@
-# Setup Guide – ClassPulse
+# Setup & Execution Guide – ClassPulse
 
-## Requirements
+A comprehensive, step-by-step guide for setting up, building, running, and demonstrating all components of the **ClassPulse** network programming system.
 
-- JDK 21
-- Apache Maven 3.9+
-- Git
+---
 
-## Verify Installation
+## 1. Installing and Checking Java 21
 
+ClassPulse requires **Java 21 (LTS)** or higher.
+
+### Check Current Java Version
 ```bash
 java -version
-mvn -version
-git --version
+javac -version
+```
+*Expected output:*
+```text
+openjdk version "21.0.x" ...
+javac 21.0.x
 ```
 
-## Open the Project
+### Installation Instructions
+- **macOS (via Homebrew):**
+  ```bash
+  brew install openjdk@21
+  sudo ln -sfn $(brew --prefix openjdk@21)/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-21.jdk
+  ```
+- **Ubuntu / Debian Linux:**
+  ```bash
+  sudo apt update
+  sudo apt install openjdk-21-jdk
+  ```
+- **Windows (via Chocolatey or Winget):**
+  ```powershell
+  winget install EclipseAdoptium.Temurin.21.JDK
+  # or
+  choco install openjdk21
+  ```
+Ensure your `JAVA_HOME` environment variable points to the JDK 21 installation directory.
 
-Open the `ClassPulse/` repository root in your IDE or terminal. It contains the root parent `pom.xml`.
+---
 
-## Build
+## 2. Installing and Checking Maven
 
-Build all three multi-module packages from the repository root:
+ClassPulse uses **Apache Maven 3.9+** to manage its multi-module build reactor (`common`, `server`, `client`).
+
+### Check Maven Version
+```bash
+mvn -version
+```
+*Expected output:*
+```text
+Apache Maven 3.9.x ...
+Java version: 21.0.x ...
+```
+
+### Installation Instructions
+- **macOS:** `brew install maven`
+- **Linux:** `sudo apt install maven`
+- **Windows:** `winget install Apache.Maven` or `choco install maven`
+
+---
+
+## 3. Cloning the Repository
+
+Clone the project from GitHub and navigate to the project root:
 
 ```bash
-mvn clean install
+git clone https://github.com/EricPraveen/ClassPulse.git
+cd ClassPulse
 ```
 
-To run all unit and integration tests across common, server, and client:
+Confirm that you are in the directory containing the root parent `pom.xml`:
+```bash
+ls -la pom.xml
+```
+
+---
+
+## 4. Building All Maven Modules
+
+Run Maven from the root directory to compile, test, and package all three modules in reactor dependency order (`common` → `server` → `client`):
+
+```bash
+mvn clean package
+```
+
+To run the complete automated test suite (158 unit and integration tests):
 
 ```bash
 mvn clean test
 ```
 
+A successful build produces three primary artifact JAR files:
+- `common/target/common-1.0-SNAPSHOT.jar`
+- `server/target/server-1.0-SNAPSHOT.jar`
+- `client/target/client-1.0-SNAPSHOT.jar`
+
 ---
 
-## Run Configuration & Component Execution
+## 5. Running the Central Server
 
-ClassPulse provides multiple executable entry points demonstrating all 6 networking concepts.
-When running individual jar files, ensure dependent module jars are included in the classpath (`:` on macOS/Linux, `;` on Windows).
+The central server uses non-blocking Java NIO channels (`ServerSocketChannel`, `SocketChannel`, `Selector`) and delegates client request processing to a bounded worker thread pool (`WorkerPool`). By default, it listens on TCP port `5000`.
 
-### 1. Central Java NIO Server (`server` module)
-Starts the high-performance non-blocking NIO server with an event-driven selector loop and worker thread pool on TCP port `5000`:
-
-```bash
-# macOS / Linux:
-java -cp server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.server.MainServer 5000
-
-# Windows PowerShell:
-java -cp "server\target\server-1.0-SNAPSHOT.jar;common\target\common-1.0-SNAPSHOT.jar" com.classpulse.server.MainServer 5000
+### Launch Command
+- **macOS / Linux:**
+  ```bash
+  java -cp server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.server.MainServer 5000
+  ```
+- **Windows PowerShell:**
+  ```powershell
+  java -cp "server\target\server-1.0-SNAPSHOT.jar;common\target\common-1.0-SNAPSHOT.jar" com.classpulse.server.MainServer 5000
+  ```
+*Expected console output:*
+```text
+ClassPulse NIO Server listening on port 5000
 ```
 
-### 2. Lecturer Console (`client` module)
-Interactive console for lecturers to create classrooms, publish multiple-choice polls, and monitor real-time vote totals:
+---
 
+## 6. Running the Lecturer Client
+
+Open a new terminal window to start the interactive lecturer console:
+
+- **macOS / Linux:**
+  ```bash
+  java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.lecturer.LecturerMain 127.0.0.1 5000
+  ```
+- **Windows PowerShell:**
+  ```powershell
+  java -cp "client\target\client-1.0-SNAPSHOT.jar;common\target\common-1.0-SNAPSHOT.jar" com.classpulse.client.lecturer.LecturerMain 127.0.0.1 5000
+  ```
+
+Alternatively, launch using the role selector:
 ```bash
-# Direct CLI launch:
-java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.lecturer.LecturerMain 127.0.0.1 5000
-
-# Or via client role selector:
 java -jar client/target/client-1.0-SNAPSHOT.jar --lecturer
 ```
 
-### 3. Student Console (`client` module)
-Interactive console for students to join an active classroom via code, view active polls, and submit answers:
+---
 
+## 7. Running Multiple Student Clients
+
+Open separate terminal windows for each participating student:
+
+### Student 1 (Alice):
 ```bash
-# Direct CLI launch:
 java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.student.StudentMain 127.0.0.1 5000
-
-# Or via client role selector:
-java -jar client/target/client-1.0-SNAPSHOT.jar --student
 ```
+Enter display name: `Alice`.
+
+### Student 2 (Bob):
+```bash
+java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.student.StudentMain 127.0.0.1 5000
+```
+Enter display name: `Bob`.
 
 ---
 
-## Multi-Client Classroom Polling Demonstration Workflow
+## 8. Testing Classroom Creation and Joining
 
-Follow these steps to demonstrate the complete integrated multi-client workflow with 1 lecturer and 2+ student clients:
-
-### Step 1: Start the Central NIO Server
-Open **Terminal 1** and start the server:
-```bash
-java -cp server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.server.MainServer 5000
-```
-*Expected output:* `ClassPulse NIO Server listening on port 5000`
-
-### Step 2: Start the Lecturer Client
-Open **Terminal 2** and start the Lecturer Console:
-```bash
-java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.lecturer.LecturerMain 127.0.0.1 5000
-```
+### In Lecturer Console:
 1. Select menu option `1. Create Classroom`.
-2. Enter lecturer name (e.g. `Prof. Tanenbaum`).
-3. Note the generated 6-character classroom code (e.g. `ABC123`).
-4. Select menu option `2. Create Poll`.
-5. Enter question: `What is non-blocking I/O?`.
-6. Enter options:
-   - `Option 1: Thread-per-connection`
-   - `Option 2: Single-threaded selector multiplexing`
-   - `Option 3: Blocking socket calls`
-   - Type `done` to finish options.
-7. Note the generated `pollId`.
+2. Enter lecturer name: `Prof. Tanenbaum`.
+3. The server assigns and displays a unique 6-character uppercase code (e.g. `ABC123`) and assigned `lecturerId`.
 
-### Step 3: Connect Student Client 1
-Open **Terminal 3** and start Student Console 1:
-```bash
-java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.student.StudentMain 127.0.0.1 5000
-```
-1. Enter student name: `Alice`.
-2. Select option `1. Join Classroom` and enter the code (`ABC123`).
-3. Confirmation message is displayed with assigned `studentId`.
-4. Select option `2. View Active Poll` to verify poll question and options.
-5. Select option `3. Submit Answer` and vote for option `2` (`Single-threaded selector multiplexing`).
-
-### Step 4: Connect Student Client 2 (Concurrent Client)
-Open **Terminal 4** and start Student Console 2:
-```bash
-java -cp client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.client.student.StudentMain 127.0.0.1 5000
-```
-1. Enter student name: `Bob`.
-2. Test error handling: Attempt to join an invalid classroom code (`INVALID999`).
-   - *Expected output:* `[ERROR] Join classroom failed: Classroom does not exist: INVALID999 [INVALID_CLASSROOM]`
-3. Join the valid classroom (`ABC123`).
-4. Select option `3. Submit Answer` and vote for option `2`.
-
-### Step 5: Verify Duplicate Vote Prevention
-In **Terminal 3 (Alice)**:
-1. Attempt to submit an answer again to the same poll.
-2. *Expected output:* `[ERROR] Submit answer failed: Student has already answered poll [DUPLICATE_ANSWER]`
-
-### Step 6: Lecturer Views Real-Time Results
-In **Terminal 2 (Lecturer)**:
-1. Select option `3. View Poll Results`.
-2. Enter the active `pollId`.
-3. *Expected output:*
-   - Total responses: `2`
-   - Option 2: `2 votes (100.0%)`
-   - Option 1: `0 votes (0.0%)`
-   - Option 3: `0 votes (0.0%)`
-
-### Step 7: Disconnection & Server Stability
-1. Type `exit` in both student terminals and the lecturer terminal.
-2. In Terminal 1 (Server), observe that all client socket disconnects are handled cleanly without crashing or interrupting the NIO selector loop.
+### In Student Consoles:
+1. In Student 2's terminal (Bob), test invalid classroom handling:
+   - Select option `1. Join Classroom`.
+   - Enter invalid code: `NON999`.
+   - *Result:* `[ERROR] Join classroom failed: Classroom does not exist: NON999 [INVALID_CLASSROOM]`. The connection remains healthy.
+2. In Student 1 (Alice) and Student 2 (Bob):
+   - Select option `1. Join Classroom` and enter the valid code `ABC123`.
+   - *Result:* `Classroom joined successfully!` with assigned `studentId`.
 
 ---
 
-## UDP & Multicast Demonstrations
+## 9. Creating a Poll and Submitting Answers
 
-### 4. UDP Heartbeat & Client Health Monitoring (`server` & `client` modules)
+### In Lecturer Console:
+1. Select menu option `2. Create Poll`.
+2. Enter question: `Which transport protocol guarantees in-order byte stream delivery?`.
+3. Enter answer options:
+   - `Option 1: UDP`
+   - `Option 2: TCP`
+   - `Option 3: IP`
+   - `Option 4: DNS`
+   - Type `done` to complete authoring.
+4. The server creates the poll and outputs the assigned `pollId`.
 
-The UDP heartbeat mechanism monitors client liveness independently of the TCP byte stream on **UDP port `5001`** (default heartbeat interval `5s`, offline timeout `15s`).
+### In Student Consoles:
+1. Select menu option `2. View Active Poll` to verify question and options.
+2. In Student 1 (Alice):
+   - Select option `3. Submit Answer`.
+   - Enter choice index: `2` (`TCP`).
+   - *Result:* `Answer submitted successfully! Status: ACCEPTED`.
+3. In Student 2 (Bob):
+   - Select option `3. Submit Answer`.
+   - Enter choice index: `2` (`TCP`).
+   - *Result:* `Answer submitted successfully! Status: ACCEPTED`.
+4. **Test Duplicate Vote Prevention:**
+   - In Student 1 (Alice), attempt option `3. Submit Answer` again for the same poll.
+   - *Result:* `[ERROR] Submit answer failed: Student has already answered poll [DUPLICATE_ANSWER]`.
 
-#### Start the UDP Heartbeat Server:
+---
+
+## 10. Viewing Poll Results
+
+### In Lecturer Console:
+1. Select menu option `3. View Poll Results`.
+2. Enter the active `pollId`.
+3. *Displayed results:*
+   ```text
+   ==================================================
+                      Poll Results
+   ==================================================
+   Question: Which transport protocol guarantees in-order byte stream delivery?
+   Total Responses: 2
+   --------------------------------------------------
+   [0] UDP: 0 votes (0.0%)
+   [1] TCP: 2 votes (100.0%)
+   [2] IP: 0 votes (0.0%)
+   [3] DNS: 0 votes (0.0%)
+   ==================================================
+   ```
+
+---
+
+## 11. Testing UDP Heartbeat & Multicast Features
+
+### A. UDP Heartbeat & Client Health Monitoring (Port 5001)
+Tracks client connection health via periodic 5-second UDP datagrams. Clients missing for 15 seconds are transitioned from `ONLINE` to `OFFLINE`.
+
 ```bash
-# macOS / Linux:
 GSON="$HOME/.m2/repository/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"
+
+# Terminal 1 – Start Heartbeat Server:
 java -cp "server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.server.udp.UdpHeartbeatServerMain 5001 15
 
-# Windows PowerShell:
-$gson = "$env:USERPROFILE\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar"
-java -cp "server\target\server-1.0-SNAPSHOT.jar;common\target\common-1.0-SNAPSHOT.jar;$gson" com.classpulse.server.udp.UdpHeartbeatServerMain 5001 15
-```
-
-#### Start UDP Heartbeat Clients:
-```bash
-# Client 1:
+# Terminal 2 – Start Heartbeat Client 1:
 java -cp "client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.client.network.UdpHeartbeatClientMain student-1 127.0.0.1 5001 5
 
-# Client 2 (in a separate terminal):
+# Terminal 3 – Start Heartbeat Client 2:
 java -cp "client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.client.network.UdpHeartbeatClientMain student-2 127.0.0.1 5001 5
 ```
+1. Observe the server displaying both `student-1` and `student-2` as `ONLINE`.
+2. Terminate Client 1 (Ctrl+C). Wait 15 seconds.
+3. Observe the server status table transitioning `student-1` to `OFFLINE`.
 
-Observe in the server terminal that `student-1` and `student-2` transition to `ONLINE`. Terminate `student-1` (Ctrl+C), wait 15 seconds, and observe status transition to `OFFLINE`.
+### B. UDP Multicast Announcements (239.255.42.99:5002)
+Broadcasts urgent notices one-to-many across the local subnet.
 
----
-
-### 5. UDP Multicast Classroom Announcements (`server` & `client` modules)
-
-Broadcasts announcements one-to-many to all listening clients on administratively scoped group **`239.255.42.99`**, **UDP port `5002`**, **TTL `1`**.
-
-#### Start Two or More Multicast Receivers:
-In Terminal A and Terminal B:
 ```bash
 GSON="$HOME/.m2/repository/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"
+
+# Terminals 1 & 2 – Start Multicast Receivers:
 java -cp "client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.client.network.MulticastAnnouncementReceiverMain 239.255.42.99 5002
-```
 
-#### Start the Multicast Sender:
-In Terminal C:
-```bash
-GSON="$HOME/.m2/repository/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"
+# Terminal 3 – Start Multicast Sender:
 java -cp "server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.server.multicast.MulticastAnnouncementSenderMain 239.255.42.99 5002 1
 ```
-Enter a classroom code (e.g. `ABC123`), sender name, and announcement text. Both receivers will immediately display the received datagram announcement.
+1. In the sender terminal, enter classroom code `ABC123`, sender `Prof. Tanenbaum`, and message `Pop quiz starts in 3 minutes!`.
+2. Confirm that **both** receiver terminals immediately print the announcement datagram.
 
 ---
 
-## 6. JSSE / TLS Secure Communication (`server` & `client` modules)
+## 12. Running with JSSE / TLS Secure Communication
 
-Demonstrates encrypted, authenticated client-server communication using Java Secure Socket Extension (JSSE) with TLSv1.3 and TLSv1.2 on TCP port `5443`.
+Demonstrates authenticated, encrypted client-server communication using TLSv1.3 and TLSv1.2 on dedicated TCP port `5443`.
 
-See [`docs/tls-setup.md`](tls-setup.md) for full certificate generation commands and truststore details.
-
-#### Generate Test Keystore:
+### Step 1: Generate Self-Signed Development Keystore
 ```bash
 keytool -genkeypair -alias server-key -keyalg RSA -keysize 2048 -validity 365 \
   -keystore server.p12 -storetype PKCS12 -storepass changeit -keypass changeit \
@@ -210,39 +275,60 @@ keytool -genkeypair -alias server-key -keyalg RSA -keysize 2048 -validity 365 \
   -ext "SAN=DNS:localhost,IP:127.0.0.1"
 ```
 
-#### Start TLS Server:
+### Step 2: Start TLS Server
 ```bash
 GSON="$HOME/.m2/repository/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"
 java -cp "server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.server.security.TlsServerMain 5443 server.p12 changeit
 ```
+*Expected output:* `[TLS Server] Secure server listening on port 5443 (Protocols: TLSv1.3, TLSv1.2)`
 
-#### Connect TLS Client:
+### Step 3: Connect TLS Client
 ```bash
 java -cp "client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.client.network.TlsClientMain 127.0.0.1 5443 server.p12 changeit
 ```
+*Expected output:* `[TLS Client] Connected securely to localhost:5443 [TLS TLSv1.3 | Cipher: TLS_AES_256_GCM_SHA384 | Server: CN=localhost,OU=ClassPulse]`
 
 ---
 
-## Port Summary
+## 13. Troubleshooting Common Errors
 
-| Port / Protocol | Transport | Purpose | Default Group / Host |
-|---|---|---|---|
-| **`5000 / TCP`** | TCP (Framed) | Central NIO Server (Classroom & Poll operations) | `127.0.0.1` |
-| **`5001 / UDP`** | UDP Datagram | Client Status & Heartbeat Monitor | `127.0.0.1` |
-| **`5002 / UDP`** | UDP Multicast | One-to-Many Classroom Announcements | `239.255.42.99` (TTL 1) |
-| **`5443 / TCP`** | TLSv1.3 / TLSv1.2 | Secure Client-Server Channel (JSSE) | `127.0.0.1` |
+### Error: `java.net.BindException: Address already in use`
+- **Cause:** Another process is already bound to port `5000`, `5001`, `5002`, or `5443`.
+- **Solution:** Identify and stop the conflicting process or specify an alternate port:
+  ```bash
+  # Check port 5000 on macOS/Linux:
+  lsof -i :5000
+  kill -9 <PID>
 
----
+  # Or specify a different port when starting the server:
+  java -cp server/target/server-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar com.classpulse.server.MainServer 5050
+  ```
 
-## Network Environment Constraints & Known Limitations
+### Error: `java.net.ConnectException: Connection refused`
+- **Cause:** The server is not running on the specified host/port, or the firewall is blocking connections.
+- **Solution:** Verify the server is running (`ps aux | grep MainServer`) and that the client is connecting to `127.0.0.1 5000`.
 
-1. **UDP Multicast on macOS / Campus Wi-Fi:**
-   - On macOS systems connected to certain Wi-Fi networks, the host OS routing table may apply `RTF_REJECT` (`!`) to the IPv4 multicast prefix `224.0.0/4`, causing `java.net.NoRouteToHostException` when sending datagrams over external interfaces.
-   - Automated tests utilize `Assumptions.assumeTrue(...)` with pre-flight routability probes (`canSendMulticast`), running cleanly on supported platforms (such as Linux CI) while gracefully skipping without false failures on hosts with reject routes.
-   - In manual demonstrations, explicitly specify the loopback or a supported interface if your local network blocks multicast routing.
-2. **Campus / Public Wi-Fi Client Isolation:**
-   - Many educational and corporate Wi-Fi access points enable AP client isolation and filter IGMP/multicast packets between wireless devices. For cross-machine demonstrations, connect both machines to a mobile hotspot or wired switch.
-3. **OS Firewalls:**
-   - When running across multiple machines, ensure TCP ports `5000` and `5443`, and UDP ports `5001` and `5002` are allowed through Windows Defender Firewall, macOS Application Firewall, or Linux `ufw`.
-4. **JSSE / TLS Self-Signed Certificates:**
-   - In development and demonstration environments using self-signed certificates, clients must have the server certificate imported into their truststore or specify the server PKCS12 keystore as a truststore.
+### Error: `java.net.NoRouteToHostException: No route to host` (Multicast)
+- **Cause:** On macOS hosts connected to certain Wi-Fi networks, the OS routing table rejects `224.0.0/4`.
+- **Solution:** Pass the loopback interface explicitly (`lo0` on macOS, `lo` on Linux) or connect to a mobile hotspot:
+  ```bash
+  java -cp "client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.client.network.MulticastAnnouncementReceiverMain 239.255.42.99 5002 lo0
+  ```
+
+### Error: `ClassNotFoundException: com.google.gson.Gson`
+- **Cause:** Gson is not included on the classpath when running standalone main classes outside Maven.
+- **Solution:** Ensure `$GSON` points to the local Maven repository path:
+  ```bash
+  GSON="$HOME/.m2/repository/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"
+  ```
+
+### Error: `javax.net.ssl.SSLHandshakeException: PKIX path building failed`
+- **Cause:** The TLS client does not trust the self-signed server certificate.
+- **Solution:** Provide the server keystore as the client truststore argument:
+  ```bash
+  java -cp "client/target/client-1.0-SNAPSHOT.jar:common/target/common-1.0-SNAPSHOT.jar:$GSON" com.classpulse.client.network.TlsClientMain 127.0.0.1 5443 server.p12 changeit
+  ```
+
+### Campus Wi-Fi Client Isolation
+- **Symptom:** Clients on separate laptops cannot connect to the server's IP address.
+- **Solution:** Most campus and enterprise Wi-Fi networks block peer-to-peer device communication. For multi-laptop demonstrations, connect both laptops to a private phone hotspot or an ad-hoc local network.
