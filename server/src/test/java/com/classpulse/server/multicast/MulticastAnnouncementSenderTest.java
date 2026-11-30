@@ -169,7 +169,7 @@ class MulticastAnnouncementSenderTest {
                     break;
                 }
             }
-            if (!hasIpv4) {
+            if (!hasIpv4 || !canSendMulticast(ni)) {
                 continue;
             }
             if (!ni.isLoopback()) {
@@ -180,5 +180,21 @@ class MulticastAnnouncementSenderTest {
             }
         }
         return loopbackFallback;
+    }
+
+    private static boolean canSendMulticast(NetworkInterface ni) {
+        try (MulticastSocket socket = new MulticastSocket()) {
+            socket.setOption(java.net.StandardSocketOptions.IP_MULTICAST_IF, ni);
+            byte[] probe = new byte[]{0};
+            DatagramPacket packet = new DatagramPacket(
+                    probe,
+                    probe.length,
+                    InetAddress.getByName(MulticastConfig.DEFAULT_GROUP_ADDRESS),
+                    60000);
+            socket.send(packet);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

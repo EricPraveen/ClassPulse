@@ -14,18 +14,18 @@ This roadmap is intentionally small and aligned with the five-member assignment 
 
 ## Phase 1 – Core client/server path
 
-- [ ] Implement the Java NIO central server.
-- [ ] Implement a basic client connection.
-- [ ] Implement classroom creation and joining.
-- [ ] Implement poll creation and answer submission.
-- [ ] Calculate and return poll results.
+- [x] Implement the Java NIO central server.
+- [x] Implement a basic client connection.
+- [x] Implement classroom creation and joining.
+- [x] Implement poll creation and answer submission.
+- [x] Calculate and return poll results.
 
 **Milestone:** lecturer and at least two student clients complete a poll workflow.
 
 ## Phase 2 – Required networking demonstrations
 
-- [ ] Add UDP heartbeat/status messages.
-- [ ] Add multicast announcements.
+- [x] Add UDP heartbeat/status messages.
+- [x] Add multicast announcements.
 - [x] Add concurrent request processing and safe shared-state updates.
 - [x] Add JSSE/TLS connection support.
 
@@ -33,12 +33,12 @@ This roadmap is intentionally small and aligned with the five-member assignment 
 
 ## Phase 3 – Integration and verification
 
-- [ ] Integrate all member branches.
-- [ ] Test multiple simultaneous clients.
-- [ ] Test invalid input and disconnect handling.
-- [ ] Verify UDP/multicast behaviour on the demonstration network.
-- [ ] Verify TLS handshake and secure client/server communication.
-- [ ] Update setup instructions and architecture documentation.
+- [x] Integrate all member branches.
+- [x] Test multiple simultaneous clients.
+- [x] Test invalid input and disconnect handling.
+- [x] Verify UDP/multicast behaviour on the demonstration network.
+- [x] Verify TLS handshake and secure client/server communication.
+- [x] Update setup instructions and architecture documentation.
 
 **Milestone:** a clean checkout builds and the agreed end-to-end demo works.
 
