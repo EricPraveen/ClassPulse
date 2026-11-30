@@ -15,21 +15,19 @@ Only mark a task `[x] DONE` after its acceptance check has passed. Add new tasks
 
 ## P1 – Core application
 
-- [ ] P1-01 Implement NIO server accept/read/write lifecycle.
+- [x] P1-01 Implement NIO server accept/read/write lifecycle.
 - [x] P1-02 Implement client connection and message framing.
 - [x] P1-03 Implement lecturer classroom creation.
 - [x] P1-04 Implement student classroom joining.
 - [x] P1-05 Implement poll creation and validation.
 - [x] P1-06 Implement answer submission and result calculation.
-- [ ] P1-07 Demonstrate at least two student clients connected concurrently.
+- [x] P1-07 Demonstrate at least two student clients connected concurrently.
 - [x] P1-08 Implement student console workflow (Issue #11).
 
 ## P2 – Networking concepts
 
-- [ ] P2-01 Implement UDP heartbeat/status sender and receiver.
-- [x] P2-02 Implement multicast announcement sender and receiver.
 - [x] P2-01 Implement UDP heartbeat/status sender and receiver.
-- [ ] P2-02 Implement multicast announcement sender and receiver.
+- [x] P2-02 Implement multicast announcement sender and receiver.
 - [x] P2-03 Implement worker-thread request processing.
 - [x] P2-04 Protect shared poll response state from race conditions.
 - [x] P2-05 Configure JSSE/TLS on the agreed client-server connection.
@@ -37,13 +35,13 @@ Only mark a task `[x] DONE` after its acceptance check has passed. Add new tasks
 
 ## P3 – Integration and testing
 
-- [ ] P3-01 Integrate member work into the shared development branch.
-- [ ] P3-02 Test invalid classroom codes and invalid poll answers.
-- [ ] P3-03 Test client disconnect and server shutdown.
-- [ ] P3-04 Test simultaneous poll submissions and result totals.
-- [ ] P3-05 Test UDP and multicast on the target network.
-- [ ] P3-06 Run `mvn clean install` from a fresh checkout.
-- [ ] P3-07 Update README and setup guide with final run commands.
+- [x] P3-01 Integrate member work into the shared development branch.
+- [x] P3-02 Test invalid classroom codes and invalid poll answers.
+- [x] P3-03 Test client disconnect and server shutdown.
+- [x] P3-04 Test simultaneous poll submissions and result totals.
+- [x] P3-05 Test UDP and multicast on the target network.
+- [x] P3-06 Run `mvn clean install` from a fresh checkout.
+- [x] P3-07 Update README and setup guide with final run commands.
 
 ## P4 – Submission
 
