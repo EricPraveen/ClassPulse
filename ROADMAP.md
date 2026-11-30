@@ -44,7 +44,7 @@ This roadmap is intentionally small and aligned with the five-member assignment 
 
 ## Phase 4 – Submission
 
-- [ ] Prepare final report based on implemented features.
+- [x] Prepare final report based on implemented features.
 - [ ] Capture evidence/screenshots or packet captures if required.
 - [ ] Rehearse the group demonstration.
 - [ ] Tag or identify the final submission commit.

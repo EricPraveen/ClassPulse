@@ -45,8 +45,8 @@ Only mark a task `[x] DONE` after its acceptance check has passed. Add new tasks
 
 ## P4 – Submission
 
-- [ ] P4-01 Update report to describe only completed features.
-- [ ] P4-02 Add actual test results and demonstration evidence.
+- [x] P4-01 Update report to describe only completed features.
+- [x] P4-02 Add actual test results and demonstration evidence.
 - [ ] P4-03 Rehearse the group demonstration.
 - [ ] P4-04 Identify the final submission commit.
 
